@@ -61,8 +61,14 @@ nav a:hover, #language:hover, footer a:hover, #contact a:hover, #copy:hover { co
   right: 0;
   bottom: 0;
   mix-blend-mode: multiply;
-  pointer-events: none;
 }
+.skyline img { width: 100%; position: relative; }
+.skyline .sun { position: absolute; width: 16.7273%; left: 30.4545%; top: 18.90625%; }
+.skyline canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#motion { display: grid; place-items: center; width: 32px; height: 32px; margin: -8px; border-radius: 50%; }
+#motion svg { width: 16px; height: 16px; stroke-width: 2; }
+#motion:hover { color: var(--red); background: #eeede6; }
+#motion:not(.paused) path:last-child, #motion.paused path:first-child { display: none; }
 .intro { padding: 54px 0 72px; }
 .place, .tech { font: 400 13px/1.5 var(--mono); letter-spacing: .05em; }
 .place { display: flex; gap: 12px; align-items: center; text-transform: uppercase; color: var(--muted); }
@@ -92,15 +98,14 @@ h2::before { content: ''; width: .65em; height: .65em; margin-top: -.15em; backg
 .views svg { width: 18px; height: 18px; }
 #work-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 54px clamp(22px,2.45vw,42px); }
 .project { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; }
-.cover { grid-column: 1/-1; overflow: hidden; border-radius: 9px; margin-bottom: 17px; background: #e9e8de; }
-.cover img { width: 100%; transition: transform .55s cubic-bezier(.22,.61,.36,1); }
+.cover { position: relative; grid-column: 1/-1; overflow: hidden; border-radius: 9px; margin-bottom: 17px; background: #e9e8de; }
+.cover img, .cover svg { width: 100%; }
+.cover svg { position: absolute; inset: 0; height: 100%; opacity: 0; pointer-events: none; }
 h3 { font-size: clamp(29px,2.35vw,40px); letter-spacing: -.025em; }
 .arrow { width: 23px; height: 23px; grid-area: 2 / 2; transition: transform .25s; }
 .project p { grid-column: 1/-1; max-width: 60ch; color: var(--muted); line-height: 1.65; text-wrap: pretty; }
 .tech { font-size: 12px; color: #62615b; margin-top: 6px; letter-spacing: .035em; }
-.project:hover h3, .project:hover .arrow { color: #bf371b; }
-.project:hover img { transform: scale(1.035); }
-.project:hover .arrow { transform: translate(2px,-2px); }
+.project:is(:hover, :focus-visible) :is(h3, .arrow) { color: #bf371b; }
 #work-list.list { display: block; }
 .list .cover { display: none; }
 .list .project { grid-template-columns: max(35%, 275px) 1fr auto; padding: 32px 0; border-top: 1px solid var(--rule); align-items: center; }
@@ -117,7 +122,7 @@ footer { padding-block: 26px; border-top: 1px solid var(--rule); color: var(--mu
 :lang(zh-CN) h2::before { margin-top: 0; }
 :lang(zh-CN) .intro p { line-height: 1.8; letter-spacing: .015em; }
 @media (min-width: 1630px) {
-  .skyline { left: calc(50% - 180px); width: min(calc(50% + 180px), 1160px); height: 100%; object-fit: cover; object-position: top left; }
+  .skyline { left: calc(50% - 180px); width: min(calc(50% + 180px), 1160px); top: 0; bottom: auto; }
 }
 @media (min-width: 1960px) {
   .skyline { mask-image: linear-gradient(to left, transparent, black 16%); }
@@ -181,6 +186,82 @@ footer { padding-block: 26px; border-top: 1px solid var(--rule); color: var(--mu
 }
 @media (min-width: 372px) {
   :lang(zh-CN) .intro p span { display: block; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes sunrise {
+  from { translate: 0 65%; opacity: .25; }
+}
+@keyframes sunset {
+  to { transform: translateY(52%); }
+}
+@keyframes turn {
+  from { rotate: -90deg; scale: .55; }
+}
+@keyframes trace {
+  to { stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease: cubic-bezier(.22,.75,.22,1); }
+  .intro > *, li.arrived, #contact.arrived { animation: rise .65s var(--ease) backwards; }
+  h1, li.arrived:nth-child(even) { animation-delay: .075s; }
+  .intro p { animation-delay: .14s; }
+  .actions { animation-delay: .21s; }
+  .arrived::before, .arrived h2::before { animation: turn .8s var(--ease); }
+  .sun { animation: sunrise 1.45s var(--ease) backwards; }
+  @supports (animation-timeline: view()) {
+    .hero { view-timeline: --city; }
+    .sun {
+      animation: sunrise 1.45s var(--ease) backwards, sunset linear both;
+      animation-timeline: auto, --city;
+      animation-range: normal, exit 0% exit 100%;
+    }
+  }
+  .hero:has(#motion.paused) .sun { animation-play-state: paused; }
+  nav a { position: relative; }
+  nav a::after {
+    content: ''; position: absolute; inset: auto 0 5px; height: 1px; background: var(--red);
+    transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease);
+  }
+  nav a:is(:hover,:focus-visible)::after { transform: scaleX(1); transform-origin: left; }
+  .actions svg, footer svg, .profile svg { transition: transform .35s var(--ease); }
+  .primary:hover svg, footer a:hover svg { transform: translateY(-3px); }
+  .actions a:hover .small, .profile:hover svg, .project:is(:hover,:focus-visible) .arrow { transform: translate(3px,-3px); }
+
+  #work-list { view-transition-name: projects; }
+  #contact, footer { view-transition-name: match-element; }
+  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--ease); }
+  ::view-transition-group(projects) { overflow: clip; }
+  ::view-transition-old(projects) { animation: rise .14s ease-in reverse both; }
+  ::view-transition-new(projects) { animation: rise .28s var(--ease) .14s both; }
+
+  .cover img, .cover svg { transition: transform .65s var(--ease), opacity .25s; }
+  .project:is(:hover,:focus-visible) .cover:not(.microscope) > * { transform: scale(1.035); opacity: 1; }
+  .orbits { stroke: #fff6cf; stroke-width: 15; stroke-dasharray: .01 99.99; }
+  .orbits ellipse:last-child { stroke: #ff603b; }
+  .route { stroke: #f04821; stroke-width: 11; stroke-dasharray: 7 93; }
+  .wake { stroke: #fff9e0; stroke-width: 6; stroke-dasharray: 4 2 1 5 2 11; }
+  .project:is(:hover,:focus-visible) .cover svg > * { animation: trace 4.6s linear infinite; }
+  .project:is(:hover,:focus-visible) .orbits ellipse:last-child { animation-direction: reverse; animation-duration: 6s; }
+  .project:is(:hover,:focus-visible) .route path { animation-duration: 2.2s; }
+  .project:is(:hover,:focus-visible) .wake path { animation-duration: 1.8s; }
+
+  .microscope { --x: 50%; --y: 50%; --r: clamp(46px, 5vw, 80px); }
+  .microscope::before, .microscope::after {
+    content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity .2s;
+  }
+  .microscope::before {
+    inset: 0; background: url(assets/pathology.webp) var(--x) var(--y) / 185% auto;
+    clip-path: circle(var(--r) at var(--x) var(--y));
+  }
+  .microscope::after {
+    left: var(--x); top: var(--y); translate: -50% -50%; border-radius: 50%;
+    width: calc(2 * var(--r)); aspect-ratio: 1; border: 2px solid var(--paper);
+    box-shadow: 0 3px 18px #28160955, inset 0 0 8px #28160955;
+  }
+  .microscope:hover::before, .microscope:hover::after,
+  .project:focus-visible .microscope::before, .project:focus-visible .microscope::after { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

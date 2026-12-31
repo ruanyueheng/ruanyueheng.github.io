@@ -1,3 +1,4 @@
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = document.querySelector('time');
 const shanghaiTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Shanghai', timeStyle: 'medium'
@@ -32,6 +33,7 @@ setLanguage(new URLSearchParams(location.search).get('lang') === 'zh');
 language.addEventListener('click', () => {
   const zh = document.documentElement.lang === 'en';
   setLanguage(zh);
+  if (!reduced.matches) document.querySelector('.intro p').animate({ opacity: [.25, 1] }, 280);
   const url = new URL(location.href);
   if (zh) url.searchParams.set('lang', 'zh');
   else url.searchParams.delete('lang');
@@ -39,12 +41,33 @@ language.addEventListener('click', () => {
 });
 
 views.hidden = false;
+const workList = document.querySelector('#work-list');
 for (const button of views.children) {
   button.addEventListener('click', () => {
-    document.querySelector('#work-list').classList.toggle('list', button.dataset.view === 'list');
+    if (button.getAttribute('aria-pressed') === 'true') return;
     for (const option of views.children) option.setAttribute('aria-pressed', option === button);
+    const update = () => workList.classList.toggle('list', button.dataset.view === 'list');
+    if (!reduced.matches && document.startViewTransition) document.startViewTransition(update);
+    else update();
   });
 }
+
+const microscope = document.querySelector('.microscope');
+microscope.addEventListener('pointermove', event => {
+  if (reduced.matches || event.pointerType === 'touch') return;
+  const rect = microscope.getBoundingClientRect();
+  microscope.style.setProperty('--x', (event.clientX - rect.left) / rect.width * 100 + '%');
+  microscope.style.setProperty('--y', (event.clientY - rect.top) / rect.height * 100 + '%');
+});
+
+const arrivals = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    arrivals.unobserve(target);
+    if (!reduced.matches) target.classList.add('arrived');
+  }
+});
+document.querySelectorAll('#work-list li, #contact, #work').forEach(el => arrivals.observe(el));
 
 copy.hidden = !navigator.clipboard;
 let noticeTimer;

@@ -8,8 +8,9 @@
   <link rel="icon" href="assets/yr.svg" type="image/svg+xml">
   <link rel="canonical" href="https://ruanyueheng.com/">
   <link rel="preload" as="font" href="assets/newsreader.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="site.js?v=2" defer></script>
+  <script src="shanghai.js" defer></script>
 </head>
 <body id="about">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -34,7 +35,12 @@
     <section class="hero" aria-labelledby="name">
       <div class="wrap">
         <div class="intro">
-          <div class="place"><span data-zh="中国上海">Shanghai, China</span><time></time></div>
+          <div class="place">
+            <span data-zh="中国上海">Shanghai, China</span><time></time>
+            <button id="motion" title="Pause scenery" data-label="暂停风景动画" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10m6-10v10"/><path d="M6 4l10 6-10 6Z"/></svg>
+            </button>
+          </div>
           <h1 id="name">Yueheng Ruan<span>.</span></h1>
           <p><span data-zh="我是 Ryan，上海大学人工智能专业学生。">I’m Ryan, an AI student at Shanghai University.</span>
             <span data-zh="我研究如何用少量样本做医学图像分类，">I work on few-shot learning for medical images</span>
@@ -50,7 +56,11 @@
           </div>
         </div>
       </div>
-      <img class="skyline" src="assets/shanghai.webp" width="2200" height="1280" alt="" fetchpriority="high">
+      <div class="skyline" aria-hidden="true">
+        <img class="sun" src="assets/sun.webp" width="368" height="368" alt="">
+        <img src="assets/shanghai.webp?v=2" width="2200" height="1280" alt="" fetchpriority="high">
+        <canvas width="1100" height="640"></canvas>
+      </div>
     </section>
     <section id="projects" class="wrap" aria-labelledby="work">
       <div class="section-head">
@@ -67,7 +77,7 @@
       <ul id="work-list">
         <li>
           <a class="project" href="https://github.com/ruanyueheng/few-shot-pathology-classification" target="_blank" rel="noopener">
-            <div class="cover"><img src="assets/pathology.webp" alt="" width="1200" height="600" loading="lazy"></div>
+            <div class="cover microscope"><img src="assets/pathology.webp" alt="" width="1200" height="600" loading="lazy"></div>
             <h3 data-zh="少样本病理图像分类">Few-Shot Pathology</h3>
             <p data-zh="每类只有 50 张病理图像。我用 LoRA 微调 DINOv2，比较了七种推理方法。">With just 50 images per class, I fine-tuned DINOv2 using LoRA and compared seven ways to classify pathology images.</p>
             <span class="tech">DINOv2 · LoRA · PyTorch</span>
@@ -76,7 +86,13 @@
         </li>
         <li>
           <a class="project" href="https://github.com/ruanyueheng/codex-triad" target="_blank" rel="noopener">
-            <div class="cover"><img src="assets/triad.webp" alt="" width="1200" height="600" loading="lazy"></div>
+            <div class="cover">
+              <img src="assets/triad.webp" alt="" width="1200" height="600" loading="lazy">
+              <svg class="orbits" viewBox="0 0 1200 600" aria-hidden="true">
+                <ellipse cx="599" cy="302" rx="501" ry="115" transform="rotate(-26.93 599 302)" pathLength="100"/>
+                <ellipse cx="599" cy="302" rx="417" ry="233" transform="rotate(21.3 599 302)" pathLength="100"/>
+              </svg>
+            </div>
             <h3>Codex Triad</h3>
             <p data-zh="让多个 AI 智能体审查 Git 改动，回看各自的工作时间线，再把选中的问题整理成修复草稿。">Review Git changes with multiple AI agents, replay their work, and turn selected findings into a plan for fixes.</p>
             <span class="tech">Python · Codex CLI</span>
@@ -85,7 +101,12 @@
         </li>
         <li>
           <a class="project" href="https://github.com/ruanyueheng/rc-rob-2026" target="_blank" rel="noopener">
-            <div class="cover"><img src="assets/go2.svg" alt="" width="1200" height="600" loading="lazy"></div>
+            <div class="cover">
+              <img src="assets/go2.svg" alt="" width="1200" height="600" loading="lazy">
+              <svg class="route" viewBox="0 0 1200 600" aria-hidden="true">
+                <path pathLength="100" d="M191 657V595L421 573V511L651 489V427L881 405V343L1111 321V259L1230 248"/>
+              </svg>
+            </div>
             <h3 data-zh="宇树 Go2 赛道导航">Unitree Go2 Navigation</h3>
             <p data-zh="为宇树 Go2 机器狗编排竞赛路线，串联迷宫导航、爬楼梯和循线行走。">A competition course for the Unitree Go2, with maze navigation, stair climbing and line following.</p>
             <span class="tech">Python · RealSense</span>
@@ -94,7 +115,13 @@
         </li>
         <li>
           <a class="project" href="https://github.com/ruanyueheng/BoatAttack-USV-VR" target="_blank" rel="noopener">
-            <div class="cover"><img src="assets/boat.svg" alt="" width="1200" height="600" loading="lazy"></div>
+            <div class="cover">
+              <img src="assets/boat.svg" alt="" width="1200" height="600" loading="lazy">
+              <svg class="wake" viewBox="0 0 1200 600" aria-hidden="true">
+                <path pathLength="100" d="M512 330Q262 350 -30 440M478 366Q213 464 -30 483"/>
+                <path pathLength="100" d="M687 360Q457 595 263 630M611 377Q389 527 54 609"/>
+              </svg>
+            </div>
             <h3 data-zh="BoatAttack 海岛探索">BoatAttack USV VR</h3>
             <p data-zh="在 Windows 和 PICO VR 上驾驶钓艇，探索海岛，跟着天气和潮汐变化寻找鱼群。">A first-person fishing game for Windows and PICO VR. Explore islands and find fish as the weather and tides change.</p>
             <span class="tech">Unity · OpenXR · C#</span>
